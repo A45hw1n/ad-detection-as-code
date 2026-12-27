@@ -1,0 +1,1 @@
+EventCode=8 (SourceImage IN ("*\\AppData\\*", "*\\Users\\Public\\*", "*\\ProgramData\\*", "*\\Windows\\Temp\\*", "*\\PerfLogs\\*", "*\\Downloads\\*"))

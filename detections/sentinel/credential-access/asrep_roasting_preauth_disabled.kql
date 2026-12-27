@@ -1,0 +1,7 @@
+// AS-REP Roasting - Kerberos Pre-Authentication Disabled for User Account
+// Rule ID : 64bf343b-3a28-4d5d-a43e-ed6289e57563
+// ATT&CK  : T1558.004 | Tactics: credential-access
+// Level   : medium | Status: stable
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where (EventID == 4768 and PreAuthType =~ "0") and (not((TargetUserName in~ ("krbtgt") or TargetUserName endswith "$")))

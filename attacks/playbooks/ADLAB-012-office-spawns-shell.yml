@@ -1,0 +1,22 @@
+id: ADLAB-012
+name: Malicious Document Spawns a Shell
+technique: T1204.002
+tactic: execution
+tool: Microsoft Word + macro (lab document)
+objective: Open a lab macro document that launches a child process from WINWORD.EXE, then verify the Office-spawns-shell detection.
+destructive: false
+commands:
+  - runner: powershell
+    command: Start-Process winword.exe -ArgumentList "C:\Temp\ADLAB-Macro.docm"
+  - runner: powershell
+    command: cmd /c "echo %TIME% > C:\Users\Public\adlab-macro.txt"   # command that the lab macro executes via WScript.Shell
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: ParentImage ending in \winword.exe spawning cmd.exe or powershell.exe
+detections:
+  - office_spawns_shell
+cleanup:
+  - Close Word and delete C:\Temp\ADLAB-Macro.docm and C:\Users\Public\adlab-macro.txt
+references:
+  - https://attack.mitre.org/techniques/T1204/002/

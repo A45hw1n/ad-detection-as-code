@@ -1,0 +1,7 @@
+// Pass-the-Hash - NTLM Network Logon Without Session Key
+// Rule ID : c73bc400-b557-48ca-baa8-63d11f56d1f9
+// ATT&CK  : T1550.002 | Tactics: lateral-movement
+// Level   : medium | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where (EventID == 4624 and LogonType =~ "3" and AuthenticationPackageName =~ "NTLM" and LogonProcessName =~ "NtLmSsp" and KeyLength =~ "0") and (not(TargetUserName endswith "$"))

@@ -1,0 +1,1 @@
+source="WinEventLog:Security" EventCode=5136 AttributeLDAPDisplayName="nTSecurityDescriptor" OperationType="%%14674" NOT SubjectUserName="*$"

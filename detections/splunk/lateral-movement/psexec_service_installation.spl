@@ -1,0 +1,1 @@
+source="WinEventLog:System" EventCode=7045 (ServiceName="*PSEXESVC*" OR ImagePath IN ("*PSEXESVC*", "*ADMIN$\\*", "*\\C$\\Windows\\*"))

@@ -1,0 +1,25 @@
+id: ADLAB-017
+name: Inhibit System Recovery - Shadow Copies Deleted
+technique: T1490
+tactic: impact
+tool: vssadmin.exe / wmic / bcdedit
+objective: Delete volume shadow copies and disable recovery on a disposable lab host, then verify the detection. This playbook modifies the host and requires an explicit opt-in.
+destructive: true
+commands:
+  - runner: powershell
+    command: vssadmin.exe delete shadows /all /quiet
+  - runner: powershell
+    command: wmic shadowcopy delete
+  - runner: powershell
+    command: bcdedit /set {default} recoveryenabled no
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: Command line containing delete shadows /all, wmic shadowcopy delete, or recoveryenabled no
+detections:
+  - shadow_copy_deletion
+cleanup:
+  - Restore the lab VM from its pre-test checkpoint (rebuild shadow copies with a fresh snapshot)
+  - bcdedit /set {default} recoveryenabled yes
+references:
+  - https://attack.mitre.org/techniques/T1490/

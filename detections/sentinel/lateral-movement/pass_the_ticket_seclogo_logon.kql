@@ -1,0 +1,7 @@
+// Pass-the-Ticket - NewCredentials Logon Created via SecLogon
+// Rule ID : 7ee32d8f-5aff-494b-b68d-7caaf5cb7335
+// ATT&CK  : T1550.003 | Tactics: lateral-movement
+// Level   : medium | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where (EventID == 4624 and LogonType =~ "9" and LogonProcessName =~ "seclogo") and (not(TargetUserName endswith "$"))

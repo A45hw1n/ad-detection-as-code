@@ -1,0 +1,1 @@
+EventCode=17 (PipeName IN ("*msagent_*", "*postex_*", "*status_*", "*msse-*", "*postex_ssh_*", "*visualuiaver*", "*lsadump_*"))

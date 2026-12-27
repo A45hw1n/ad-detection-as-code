@@ -1,0 +1,32 @@
+﻿id: ADLAB-010
+name: Defender Exclusion Added and Security Event Log Cleared
+technique: T1685
+secondary_techniques:
+  - T1685.005
+tactic: defense-impairment
+tool: PowerShell Add-MpPreference / wevtutil
+objective: Add a Microsoft Defender folder exclusion and clear the Security event log, then confirm that both defence-evasion detections fire and that log clearance is forwarded to the SIEM before the clear.
+destructive: true
+commands:
+  - runner: powershell
+    command: Add-MpPreference -ExclusionPath "C:\Users\Public"
+  - runner: powershell
+    command: reg add "HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths" /v "C:\Users\Public" /t REG_SZ /d "" /f
+  - runner: powershell
+    command: wevtutil cl Security
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: Command line containing Add-MpPreference and Exclusion / Defender Exclusions registry path
+  - source: Windows Security
+    event_id: 1102
+    notes: The audit log was cleared
+detections:
+  - defender_exclusion_added
+  - event_log_cleared
+cleanup:
+  - Remove-MpPreference -ExclusionPath "C:\Users\Public"
+  - Restore the lab VM from its pre-test checkpoint so the cleared Security log is not lost
+references:
+  - https://attack.mitre.org/techniques/T1685/
+  - https://attack.mitre.org/techniques/T1685/005/

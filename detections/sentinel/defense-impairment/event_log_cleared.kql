@@ -1,0 +1,7 @@
+// Security Event Log Cleared
+// Rule ID : 8bcd062a-bbc0-42dd-b066-7c504ea8c152
+// ATT&CK  : T1685.005 | Tactics: defense-impairment
+// Level   : high | Status: stable
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where EventID == 1102

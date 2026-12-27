@@ -1,0 +1,7 @@
+// Group Policy Object Modified - Version Number Changed
+// Rule ID : e22ea99f-fb30-4f54-91d3-b6e1f98c8b34
+// ATT&CK  : T1484.001 | Tactics: privilege-escalation
+// Level   : medium | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where EventID == 5136 and ObjectClass =~ "groupPolicyContainer" and AttributeLDAPDisplayName =~ "versionNumber"

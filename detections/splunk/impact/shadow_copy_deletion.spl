@@ -1,0 +1,1 @@
+CommandLine IN ("*delete shadows /all*", "*delete shadows /quiet*", "*wmic shadowcopy delete*", "*delete catalog -quiet*") OR CommandLine IN ("*recoveryenabled no*", "*bootstatuspolicy ignoreallfailures*")

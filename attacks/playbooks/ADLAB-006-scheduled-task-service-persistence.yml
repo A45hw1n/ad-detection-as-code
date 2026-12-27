@@ -1,0 +1,30 @@
+id: ADLAB-006
+name: Persistence via Scheduled Task and Service from a User-Writable Path
+technique: T1053.005
+secondary_techniques:
+  - T1543.003
+tactic: persistence
+tool: schtasks.exe / sc.exe
+objective: Create a scheduled task and install a service whose binary lives in a user-writable directory, then confirm both persistence detections.
+destructive: false
+commands:
+  - runner: powershell
+    command: schtasks /create /tn "ADLAB-Update" /tr "powershell.exe -NoProfile -WindowStyle Hidden -File C:\Users\Public\adlab.ps1" /sc onlogon /ru SYSTEM /f
+  - runner: powershell
+    command: Copy-Item C:\Tools\adlab-svc.exe C:\Users\Public\adlab-svc.exe; sc.exe create ADLABSvc binPath= "C:\Users\Public\adlab-svc.exe" start= auto; sc.exe start ADLABSvc
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: schtasks.exe with /create in the command line
+  - source: Windows System
+    event_id: 7045
+    notes: Service ADLABSvc installed with ImagePath under C:\Users\Public\
+detections:
+  - scheduled_task_creation_schtasks
+  - suspicious_service_creation_user_writable_path
+cleanup:
+  - schtasks /delete /tn "ADLAB-Update" /f
+  - sc.exe stop ADLABSvc; sc.exe delete ADLABSvc; Remove-Item C:\Users\Public\adlab-svc.exe, C:\Users\Public\adlab.ps1 -ErrorAction SilentlyContinue
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+  - https://attack.mitre.org/techniques/T1543/003/

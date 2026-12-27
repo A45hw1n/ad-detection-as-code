@@ -1,0 +1,1 @@
+((CommandLine IN ("*add-mppreference*", "*set-mppreference*")) CommandLine="*exclusion*") OR (CommandLine="*windows defender*" CommandLine="*exclusions*")

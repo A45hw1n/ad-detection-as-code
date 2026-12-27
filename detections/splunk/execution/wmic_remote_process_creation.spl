@@ -1,0 +1,1 @@
+Image="*\\wmic.exe" CommandLine="*/node:*" CommandLine="*process*" CommandLine="*call*" CommandLine="*create*"

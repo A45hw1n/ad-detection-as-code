@@ -1,0 +1,7 @@
+// Active Directory ACL Modified - Security Descriptor Changed on Domain Object
+// Rule ID : bc055ff6-8cdc-43e8-9308-0a92b70b4493
+// ATT&CK  : T1098 | Tactics: persistence
+// Level   : medium | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where (EventID == 5136 and AttributeLDAPDisplayName =~ "nTSecurityDescriptor" and OperationType =~ "%%14674") and (not(SubjectUserName endswith "$"))

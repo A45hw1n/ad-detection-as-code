@@ -1,0 +1,774 @@
+{
+  "schema_version": 1,
+  "source": {
+    "rules": "rules/",
+    "scope": "data/attack_techniques.yml"
+  },
+  "stats": {
+    "rules": 29,
+    "techniques_covered": 25,
+    "techniques_in_scope": 43,
+    "coverage_percent": 58.1,
+    "tactics_covered": 10,
+    "tactics_total_in_attack": 15,
+    "splunk_queries": 29,
+    "sentinel_kql_queries": 12
+  },
+  "covered_techniques": [
+    "T1204.002",
+    "T1059.001",
+    "T1047",
+    "T1543.003",
+    "T1053.005",
+    "T1098",
+    "T1136.002",
+    "T1505.003",
+    "T1484.001",
+    "T1055",
+    "T1685",
+    "T1685.005",
+    "T1558.003",
+    "T1558.004",
+    "T1003.006",
+    "T1003.001",
+    "T1110.001",
+    "T1087.002",
+    "T1550.002",
+    "T1550.003",
+    "T1021.002",
+    "T1021.006",
+    "T1105",
+    "T1071.001",
+    "T1490"
+  ],
+  "backlog_techniques": [
+    "T1566.001",
+    "T1190",
+    "T1078.002",
+    "T1110.003",
+    "T1003.003",
+    "T1558.001",
+    "T1558.002",
+    "T1552.004",
+    "T1021.001",
+    "T1021.003",
+    "T1218.011",
+    "T1218.005",
+    "T1053.002",
+    "T1546.003",
+    "T1686",
+    "T1560.001",
+    "T1041",
+    "T1486"
+  ],
+  "tactics_covered": [
+    "command-and-control",
+    "credential-access",
+    "defense-impairment",
+    "discovery",
+    "execution",
+    "impact",
+    "lateral-movement",
+    "persistence",
+    "privilege-escalation",
+    "stealth"
+  ],
+  "rules": [
+    {
+      "id": "d0e5a464-07b3-41a4-8b95-629b2208ad14",
+      "title": "Certutil Used to Download or Decode a File",
+      "stem": "certutil_download_or_decode",
+      "category": "command-and-control",
+      "source": "rules/command-and-control/certutil_download_or_decode.yml",
+      "status": "stable",
+      "level": "medium",
+      "description": "Detects certutil.exe being used with URL cache, verification, or decoding arguments. Certutil is a built-in Windows binary abused by attackers for downloading payloads (certutil -urlcache -split -f http://...) and decoding base64 or hex files.",
+      "techniques": [
+        "T1105"
+      ],
+      "tactics": [
+        "command-and-control"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/command-and-control/certutil_download_or_decode.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "02a4709a-7981-4196-9aaa-af954c772868",
+      "title": "Cobalt Strike - Default Named Pipe Created",
+      "stem": "cobalt_strike_named_pipe",
+      "category": "command-and-control",
+      "source": "rules/command-and-control/cobalt_strike_named_pipe.yml",
+      "status": "experimental",
+      "level": "high",
+      "description": "Detects creation of named pipes that match default Cobalt Strike pipe names (msagent_, postex_, status_, msse-, postex_ssh_, visualuiaver, lsadump_). Cobalt Strike uses named pipes for SMB beacons and for post-exploitation lateral movement (PsExec-style).",
+      "techniques": [
+        "T1071.001"
+      ],
+      "tactics": [
+        "command-and-control"
+      ],
+      "logsource": {
+        "category": "pipe_created",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/command-and-control/cobalt_strike_named_pipe.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "d657caa2-a585-4b24-8135-208619d730ce",
+      "title": "Brute Force - User Account Locked Out After Repeated Failed Logons",
+      "stem": "account_lockout_bruteforce",
+      "category": "credential-access",
+      "source": "rules/credential-access/account_lockout_bruteforce.yml",
+      "status": "experimental",
+      "level": "low",
+      "description": "Detects a user account being locked out (Event ID 4740), which typically follows a burst of failed logon attempts (4625) in a brute-force or password-spraying attempt. Tune with the domain account lockout policy and correlate repeated 4740 events from the same source host.",
+      "techniques": [
+        "T1110.001"
+      ],
+      "tactics": [
+        "credential-access"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/credential-access/account_lockout_bruteforce.spl",
+        "sentinel": "detections/sentinel/credential-access/account_lockout_bruteforce.kql"
+      }
+    },
+    {
+      "id": "64bf343b-3a28-4d5d-a43e-ed6289e57563",
+      "title": "AS-REP Roasting - Kerberos Pre-Authentication Disabled for User Account",
+      "stem": "asrep_roasting_preauth_disabled",
+      "category": "credential-access",
+      "source": "rules/credential-access/asrep_roasting_preauth_disabled.yml",
+      "status": "stable",
+      "level": "medium",
+      "description": "Detects Kerberos AS-REQ requests for user accounts that do not require pre-authentication. The returned AS-REP is encrypted with the user's password-derived key and can be cracked offline (AS-REP roasting). Machine accounts and krbtgt are excluded.",
+      "techniques": [
+        "T1558.004"
+      ],
+      "tactics": [
+        "credential-access"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/credential-access/asrep_roasting_preauth_disabled.spl",
+        "sentinel": "detections/sentinel/credential-access/asrep_roasting_preauth_disabled.kql"
+      }
+    },
+    {
+      "id": "73dc9488-bf32-4bcf-8ee0-0a20d0caa7ff",
+      "title": "DCSync - Directory Replication Rights Abused by Non-Machine Account",
+      "stem": "dcsync_directory_replication",
+      "category": "credential-access",
+      "source": "rules/credential-access/dcsync_directory_replication.yml",
+      "status": "stable",
+      "level": "high",
+      "description": "Detects directory replication (DS-Replication-Get-Changes / Get-Changes-All) being requested by a security principal that is not a domain controller machine account. This is the event signature of DCSync (secretsdump.py, Mimikatz lsadump::dcsync).",
+      "techniques": [
+        "T1003.006"
+      ],
+      "tactics": [
+        "credential-access"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/credential-access/dcsync_directory_replication.spl",
+        "sentinel": "detections/sentinel/credential-access/dcsync_directory_replication.kql"
+      }
+    },
+    {
+      "id": "0febf420-b9bc-48ac-b76f-fd1d304ce8cd",
+      "title": "Kerberoasting - RC4 Service Ticket Requested for User Account",
+      "stem": "kerberoasting_rc4_tgs",
+      "category": "credential-access",
+      "source": "rules/credential-access/kerberoasting_rc4_tgs.yml",
+      "status": "stable",
+      "level": "medium",
+      "description": "Detects Kerberos service ticket (TGS) requests that use RC4 encryption for a user account. Attackers request RC4-encrypted tickets so the hash can be cracked offline (Kerberoasting). Machine accounts and krbtgt are excluded because they generate high volumes of legitimate RC4 traffic.",
+      "techniques": [
+        "T1558.003"
+      ],
+      "tactics": [
+        "credential-access"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/credential-access/kerberoasting_rc4_tgs.spl",
+        "sentinel": "detections/sentinel/credential-access/kerberoasting_rc4_tgs.kql"
+      }
+    },
+    {
+      "id": "cbba0fc4-2283-4012-be9f-5b2b14e32a23",
+      "title": "Credential Dumping - Suspicious Process Access to LSASS Memory",
+      "stem": "lsass_memory_access",
+      "category": "credential-access",
+      "source": "rules/credential-access/lsass_memory_access.yml",
+      "status": "stable",
+      "level": "high",
+      "description": "Detects processes opening a handle to lsass.exe with access rights commonly requested by credential-dumping tools (PROCESS_VM_READ and PROCESS_QUERY_INFORMATION, or full access). Telemetry source is Sysmon Event ID 10 (ProcessAccess).",
+      "techniques": [
+        "T1003.001"
+      ],
+      "tactics": [
+        "credential-access"
+      ],
+      "logsource": {
+        "category": "process_access",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/credential-access/lsass_memory_access.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "5f88fa57-ed35-4071-8f89-14ec5f1beaf3",
+      "title": "AMSI Bypass - Script Block References AMSI Internals",
+      "stem": "amsi_bypass_scriptblock",
+      "category": "defense-impairment",
+      "source": "rules/defense-impairment/amsi_bypass_scriptblock.yml",
+      "status": "experimental",
+      "level": "high",
+      "description": "Detects PowerShell script blocks that reference AMSI internals or known AMSI bypass strings (AmsiUtils, AmsiScanBuffer, amsiInitFailed, amsi.dll). Requires PowerShell script block logging (Event ID 4104).",
+      "techniques": [
+        "T1685"
+      ],
+      "tactics": [
+        "defense-impairment"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "powershell"
+      },
+      "queries": {
+        "splunk": "detections/splunk/defense-impairment/amsi_bypass_scriptblock.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "ba2d89e8-63ce-48ac-bc6d-93dcf8b5e4fa",
+      "title": "Microsoft Defender Exclusion Added via PowerShell or Registry",
+      "stem": "defender_exclusion_added",
+      "category": "defense-impairment",
+      "source": "rules/defense-impairment/defender_exclusion_added.yml",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Detects Microsoft Defender exclusions being added through the Add-MpPreference / Set-MpPreference cmdlets or through the registry exclusion path. Attackers add exclusions to prevent payloads and tooling from being scanned.",
+      "techniques": [
+        "T1685"
+      ],
+      "tactics": [
+        "defense-impairment"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/defense-impairment/defender_exclusion_added.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "8bcd062a-bbc0-42dd-b066-7c504ea8c152",
+      "title": "Security Event Log Cleared",
+      "stem": "event_log_cleared",
+      "category": "defense-impairment",
+      "source": "rules/defense-impairment/event_log_cleared.yml",
+      "status": "stable",
+      "level": "high",
+      "description": "Detects the Windows Security event log being cleared (Event ID 1102). Attackers and ransomware operators clear logs to remove evidence of their activity. A cleared Security log is almost never benign and should be investigated immediately.",
+      "techniques": [
+        "T1685.005"
+      ],
+      "tactics": [
+        "defense-impairment"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/defense-impairment/event_log_cleared.spl",
+        "sentinel": "detections/sentinel/defense-impairment/event_log_cleared.kql"
+      }
+    },
+    {
+      "id": "57ae5412-04ff-4401-b1b6-3e550ac4bc6c",
+      "title": "Active Directory Reconnaissance - BloodHound / SharpHound Collection",
+      "stem": "bloodhound_collection",
+      "category": "discovery",
+      "source": "rules/discovery/bloodhound_collection.yml",
+      "status": "stable",
+      "level": "medium",
+      "description": "Detects execution of BloodHound collectors (SharpHound, Invoke-BloodHound) or command lines specifying a BloodHound collection method. Attackers use BloodHound to map trust relationships, ACLs, and attack paths to Domain Admins.",
+      "techniques": [
+        "T1087.002"
+      ],
+      "tactics": [
+        "discovery"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/discovery/bloodhound_collection.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "87c9bfdd-f995-43c1-ab50-f237a830e331",
+      "title": "Domain Account and Group Discovery via net.exe",
+      "stem": "domain_account_discovery_net",
+      "category": "discovery",
+      "source": "rules/discovery/domain_account_discovery_net.yml",
+      "status": "experimental",
+      "level": "low",
+      "description": "Detects use of net.exe / net1.exe to enumerate domain users, groups, or high-value groups such as Domain Admins. This is a common early stage of Active Directory reconnaissance performed manually or by scripts.",
+      "techniques": [
+        "T1087.002"
+      ],
+      "tactics": [
+        "discovery"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/discovery/domain_account_discovery_net.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "23d26566-a477-4e43-9ad1-57eb92f485d1",
+      "title": "Malicious Document - Office Application Spawns a Command Shell",
+      "stem": "office_spawns_shell",
+      "category": "execution",
+      "source": "rules/execution/office_spawns_shell.yml",
+      "status": "stable",
+      "level": "high",
+      "description": "Detects a Microsoft Office application spawning a command shell, scripting host, or download utility. This is a classic signature of a malicious macro, exploit, or embedded object in a phishing document (initial access / user execution).",
+      "techniques": [
+        "T1204.002"
+      ],
+      "tactics": [
+        "execution"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/execution/office_spawns_shell.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "91ecb43b-55ef-49f2-81d1-5bd635c2ce80",
+      "title": "PowerShell Executed with Encoded Command Parameter",
+      "stem": "powershell_encoded_command",
+      "category": "execution",
+      "source": "rules/execution/powershell_encoded_command.yml",
+      "status": "stable",
+      "level": "medium",
+      "description": "Detects PowerShell or PowerShell Core running with an encoded command argument (-EncodedCommand, -enc, -ec). Base64-encoded commands are used to hide payloads from command line logging and are common in malware, Cobalt Strike, and Sliver post-exploitation.",
+      "techniques": [
+        "T1059.001"
+      ],
+      "tactics": [
+        "execution"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/execution/powershell_encoded_command.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "2fdca75c-3c3d-48f1-96b3-b4cefb4075e9",
+      "title": "WMI Remote Process Creation via WMIC",
+      "stem": "wmic_remote_process_creation",
+      "category": "execution",
+      "source": "rules/execution/wmic_remote_process_creation.yml",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Detects wmic.exe being used to create a process on a remote host by passing a /node target together with 'process call create'. WMIC remote process creation is used for lateral movement by tools such as Impacket wmiexec.py and by interactive attackers.",
+      "techniques": [
+        "T1047"
+      ],
+      "tactics": [
+        "execution"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/execution/wmic_remote_process_creation.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "3b448248-5774-4754-9205-24b2daa57b31",
+      "title": "Inhibit System Recovery - Shadow Copies or Backup Catalog Deleted",
+      "stem": "shadow_copy_deletion",
+      "category": "impact",
+      "source": "rules/impact/shadow_copy_deletion.yml",
+      "status": "stable",
+      "level": "high",
+      "description": "Detects commands that delete volume shadow copies, backup catalogs, or disable Windows recovery. This is a hallmark of ransomware operators preparing to encrypt data and prevent restoration from local backups.",
+      "techniques": [
+        "T1490"
+      ],
+      "tactics": [
+        "impact"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/impact/shadow_copy_deletion.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "c73bc400-b557-48ca-baa8-63d11f56d1f9",
+      "title": "Pass-the-Hash - NTLM Network Logon Without Session Key",
+      "stem": "pass_the_hash_ntlm_logon",
+      "category": "lateral-movement",
+      "source": "rules/lateral-movement/pass_the_hash_ntlm_logon.yml",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Detects a network logon (type 3) authenticated with NTLM where the logon process is NtLmSsp and no session key was negotiated (KeyLength 0). This pattern is characteristic of Pass-the-Hash tooling such as Impacket (psexec.py, wmiexec.py) and Mimikatz sekurlsa::pth.",
+      "techniques": [
+        "T1550.002"
+      ],
+      "tactics": [
+        "lateral-movement"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/lateral-movement/pass_the_hash_ntlm_logon.spl",
+        "sentinel": "detections/sentinel/lateral-movement/pass_the_hash_ntlm_logon.kql"
+      }
+    },
+    {
+      "id": "7ee32d8f-5aff-494b-b68d-7caaf5cb7335",
+      "title": "Pass-the-Ticket - NewCredentials Logon Created via SecLogon",
+      "stem": "pass_the_ticket_seclogo_logon",
+      "category": "lateral-movement",
+      "source": "rules/lateral-movement/pass_the_ticket_seclogo_logon.yml",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Detects a type 9 (NewCredentials) logon created by the SecLogon process. This is the logon artifact left when a Kerberos ticket or NTLM hash is injected into a new logon session by Mimikatz (sekurlsa::pth / kerberos::ptt) or Rubeus-style tooling.",
+      "techniques": [
+        "T1550.003"
+      ],
+      "tactics": [
+        "lateral-movement"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/lateral-movement/pass_the_ticket_seclogo_logon.spl",
+        "sentinel": "detections/sentinel/lateral-movement/pass_the_ticket_seclogo_logon.kql"
+      }
+    },
+    {
+      "id": "5a1d16ac-1b06-4eaa-be4e-dfdb70aca5ab",
+      "title": "PsExec - Service Installed from Administrative Share or PSEXESVC Binary",
+      "stem": "psexec_service_installation",
+      "category": "lateral-movement",
+      "source": "rules/lateral-movement/psexec_service_installation.yml",
+      "status": "stable",
+      "level": "high",
+      "description": "Detects installation of a Windows service whose name or binary path matches PsExec (PSEXESVC) or whose binary is executed directly from an administrative share. PsExec copies a service binary over ADMIN$ and starts it to execute commands on the remote host.",
+      "techniques": [
+        "T1021.002"
+      ],
+      "tactics": [
+        "lateral-movement"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "system"
+      },
+      "queries": {
+        "splunk": "detections/splunk/lateral-movement/psexec_service_installation.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "d7ece150-41e6-4a5d-9874-432478dd1f9c",
+      "title": "Lateral Movement - Access to SMB Administrative Share by User Account",
+      "stem": "smb_admin_share_access",
+      "category": "lateral-movement",
+      "source": "rules/lateral-movement/smb_admin_share_access.yml",
+      "status": "experimental",
+      "level": "low",
+      "description": "Detects a non-machine account accessing the ADMIN$ or C$ SMB share (Event ID 5140). Administrative share access is required by PsExec, Impacket smbexec.py/psexec.py, and remote service creation. Correlate with 4624 type 3, 7045 service installation, and file creation.",
+      "techniques": [
+        "T1021.002"
+      ],
+      "tactics": [
+        "lateral-movement"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/lateral-movement/smb_admin_share_access.spl",
+        "sentinel": "detections/sentinel/lateral-movement/smb_admin_share_access.kql"
+      }
+    },
+    {
+      "id": "5c4a4403-531f-4d4b-8229-121b6468d066",
+      "title": "Lateral Movement - WinRM Host Spawning a Command Shell",
+      "stem": "winrm_lateral_movement_wsmprovhost",
+      "category": "lateral-movement",
+      "source": "rules/lateral-movement/winrm_lateral_movement_wsmprovhost.yml",
+      "status": "experimental",
+      "level": "low",
+      "description": "Detects the WinRM host process (wsmprovhost.exe) spawning a shell or scripting host. Remote PowerShell sessions (Enter-PSSession, Invoke-Command, evil-winrm) run their child processes under wsmprovhost.exe on the target host.",
+      "techniques": [
+        "T1021.006"
+      ],
+      "tactics": [
+        "lateral-movement"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/lateral-movement/winrm_lateral_movement_wsmprovhost.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "bc055ff6-8cdc-43e8-9308-0a92b70b4493",
+      "title": "Active Directory ACL Modified - Security Descriptor Changed on Domain Object",
+      "stem": "domain_acl_modification",
+      "category": "persistence",
+      "source": "rules/persistence/domain_acl_modification.yml",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Detects a change to the nTSecurityDescriptor attribute of an Active Directory object. ACL abuse (granting DCSync, GenericAll, WriteDACL, or ForceChangePassword) is used for privilege escalation and persistence. Machine accounts are excluded; built-in administrative changes should be reviewed and allowlisted.",
+      "techniques": [
+        "T1098"
+      ],
+      "tactics": [
+        "persistence"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/persistence/domain_acl_modification.spl",
+        "sentinel": "detections/sentinel/persistence/domain_acl_modification.kql"
+      }
+    },
+    {
+      "id": "3e90f115-fc2e-4efb-8714-33c332e8465c",
+      "title": "New Domain User Account Created",
+      "stem": "new_domain_account_created",
+      "category": "persistence",
+      "source": "rules/persistence/new_domain_account_created.yml",
+      "status": "experimental",
+      "level": "low",
+      "description": "Detects creation of a new Active Directory user account (Event ID 4720). Attackers create accounts for persistence and backdoor access. New accounts should be correlated with the creator, the onboarding process, and any immediate group membership or logon activity.",
+      "techniques": [
+        "T1136.002"
+      ],
+      "tactics": [
+        "persistence"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/persistence/new_domain_account_created.spl",
+        "sentinel": "detections/sentinel/persistence/new_domain_account_created.kql"
+      }
+    },
+    {
+      "id": "e55515d8-1ab6-4d14-8e06-e2d01f29cb97",
+      "title": "Scheduled Task Created via schtasks.exe",
+      "stem": "scheduled_task_creation_schtasks",
+      "category": "persistence",
+      "source": "rules/persistence/scheduled_task_creation_schtasks.yml",
+      "status": "experimental",
+      "level": "low",
+      "description": "Detects scheduled task creation using schtasks.exe. Attackers use schtasks for persistence and for executing payloads at logon or on a schedule. Correlate with task content (4698) and the binary executed by the task.",
+      "techniques": [
+        "T1053.005"
+      ],
+      "tactics": [
+        "persistence"
+      ],
+      "logsource": {
+        "category": "process_creation",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/persistence/scheduled_task_creation_schtasks.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "f61594fd-a745-41ca-86f4-d61983133435",
+      "title": "Persistence - Service Installed from a User-Writable Directory",
+      "stem": "suspicious_service_creation_user_writable_path",
+      "category": "persistence",
+      "source": "rules/persistence/suspicious_service_creation_user_writable_path.yml",
+      "status": "experimental",
+      "level": "high",
+      "description": "Detects a Windows service being installed whose binary path points to a user-writable or temporary directory. Legitimate services are installed under Program Files or Windows; service creation from Public, Temp, AppData, or ProgramData is a common persistence mechanism.",
+      "techniques": [
+        "T1543.003"
+      ],
+      "tactics": [
+        "persistence"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "system"
+      },
+      "queries": {
+        "splunk": "detections/splunk/persistence/suspicious_service_creation_user_writable_path.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "4bfa7ac7-252e-4010-a397-0e5489902a1d",
+      "title": "Web Shell Dropped in Web Root",
+      "stem": "web_shell_drop_in_web_root",
+      "category": "persistence",
+      "source": "rules/persistence/web_shell_drop_in_web_root.yml",
+      "status": "experimental",
+      "level": "high",
+      "description": "Detects creation of a server-side script file (ASPX, ASP, PHP, JSP, CFM) inside a common web root directory. Attackers drop web shells in exposed web servers to execute commands and maintain persistence. Telemetry source is Sysmon Event ID 11 (FileCreate).",
+      "techniques": [
+        "T1505.003"
+      ],
+      "tactics": [
+        "persistence"
+      ],
+      "logsource": {
+        "category": "file_event",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/persistence/web_shell_drop_in_web_root.spl",
+        "sentinel": null
+      }
+    },
+    {
+      "id": "e22ea99f-fb30-4f54-91d3-b6e1f98c8b34",
+      "title": "Group Policy Object Modified - Version Number Changed",
+      "stem": "gpo_modification",
+      "category": "privilege-escalation",
+      "source": "rules/privilege-escalation/gpo_modification.yml",
+      "status": "experimental",
+      "level": "medium",
+      "description": "Detects a modification to a Group Policy Object (versionNumber attribute changed on a groupPolicyContainer object). GPO modification can be used to push malicious startup scripts, scheduled tasks, or registry settings to every machine or user in the domain.",
+      "techniques": [
+        "T1484.001"
+      ],
+      "tactics": [
+        "privilege-escalation"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/privilege-escalation/gpo_modification.spl",
+        "sentinel": "detections/sentinel/privilege-escalation/gpo_modification.kql"
+      }
+    },
+    {
+      "id": "e372002b-d93c-43bf-be8b-e3070d313fb8",
+      "title": "Privileged Group Member Added",
+      "stem": "privileged_group_member_added",
+      "category": "privilege-escalation",
+      "source": "rules/privilege-escalation/privileged_group_member_added.yml",
+      "status": "experimental",
+      "level": "high",
+      "description": "Detects a member being added to a high-impact security group (Domain Admins, Enterprise Admins, Schema Admins, Administrators, backup and server operators, Account Operators). Attackers add compromised or newly created accounts to privileged groups for persistence and privilege escalation.",
+      "techniques": [
+        "T1098"
+      ],
+      "tactics": [
+        "privilege-escalation"
+      ],
+      "logsource": {
+        "product": "windows",
+        "service": "security"
+      },
+      "queries": {
+        "splunk": "detections/splunk/privilege-escalation/privileged_group_member_added.spl",
+        "sentinel": "detections/sentinel/privilege-escalation/privileged_group_member_added.kql"
+      }
+    },
+    {
+      "id": "9a60c0ec-35fa-462a-896e-3685ba4bd847",
+      "title": "Remote Thread Created from a User-Writable Directory",
+      "stem": "remote_thread_from_user_writable_path",
+      "category": "stealth",
+      "source": "rules/stealth/remote_thread_from_user_writable_path.yml",
+      "status": "experimental",
+      "level": "high",
+      "description": "Detects a process image located in a user-writable or temporary directory creating a remote thread in another process. This is a common signature of process injection performed by Cobalt Strike, Sliver, and Metasploit payloads staged outside Program Files. Telemetry source is Sysmon Event ID 8 (CreateRemoteThread).",
+      "techniques": [
+        "T1055"
+      ],
+      "tactics": [
+        "stealth"
+      ],
+      "logsource": {
+        "category": "create_remote_thread",
+        "product": "windows"
+      },
+      "queries": {
+        "splunk": "detections/splunk/stealth/remote_thread_from_user_writable_path.spl",
+        "sentinel": null
+      }
+    }
+  ]
+}

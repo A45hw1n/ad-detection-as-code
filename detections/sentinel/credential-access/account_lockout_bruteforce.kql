@@ -1,0 +1,7 @@
+// Brute Force - User Account Locked Out After Repeated Failed Logons
+// Rule ID : d657caa2-a585-4b24-8135-208619d730ce
+// ATT&CK  : T1110.001 | Tactics: credential-access
+// Level   : low | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where EventID == 4740 and (not(TargetUserName endswith "$"))

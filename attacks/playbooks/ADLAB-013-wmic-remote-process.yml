@@ -1,0 +1,22 @@
+id: ADLAB-013
+name: WMI Remote Process Creation
+technique: T1047
+tactic: execution
+tool: wmic.exe / Impacket wmiexec.py
+objective: Use WMIC to start a process on a remote lab member server, then verify the command line detection on both source and target telemetry.
+destructive: false
+commands:
+  - runner: powershell
+    command: wmic /node:WS01.adlab.local process call create "cmd.exe /c whoami > C:\Temp\wmic.txt"
+  - runner: bash
+    command: wmiexec.py adlab.local/labuser:'LabPassword123!'@10.10.10.20 "whoami"
+expected_telemetry:
+  - source: Sysmon
+    event_id: 1
+    notes: wmic.exe command line containing /node:, process, call, create
+detections:
+  - wmic_remote_process_creation
+cleanup:
+  - Remove C:\Temp\wmic.txt on WS01
+references:
+  - https://attack.mitre.org/techniques/T1047/

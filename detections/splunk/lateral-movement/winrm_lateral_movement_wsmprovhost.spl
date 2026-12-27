@@ -1,0 +1,1 @@
+ParentImage="*\\wsmprovhost.exe" (Image IN ("*\\cmd.exe", "*\\powershell.exe", "*\\pwsh.exe", "*\\wmic.exe", "*\\net.exe", "*\\whoami.exe", "*\\nltest.exe"))

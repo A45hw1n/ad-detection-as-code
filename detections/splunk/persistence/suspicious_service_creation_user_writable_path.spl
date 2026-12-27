@@ -1,0 +1,1 @@
+source="WinEventLog:System" EventCode=7045 (ImagePath IN ("*\\Users\\Public\\*", "*\\AppData\\Local\\Temp\\*", "*\\AppData\\Roaming\\*", "*\\Windows\\Temp\\*", "*\\ProgramData\\*", "*\\PerfLogs\\*"))

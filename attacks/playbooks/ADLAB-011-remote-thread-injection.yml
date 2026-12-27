@@ -1,0 +1,23 @@
+﻿id: ADLAB-011
+name: Remote Thread Injection from a User-Writable Directory
+technique: T1055
+tactic: stealth
+tool: Cobalt Strike / Sliver / custom CreateRemoteThread loader staged in C:\Users\Public
+objective: Run a payload from C:\Users\Public that injects into a benign target process (for example notepad.exe or explorer.exe) and confirm the Sysmon CreateRemoteThread detection.
+destructive: false
+commands:
+  - runner: powershell
+    command: Copy-Item C:\Tools\adlab-inject.exe C:\Users\Public\adlab-inject.exe; Start-Process C:\Users\Public\adlab-inject.exe -ArgumentList "notepad.exe"
+  - runner: powershell
+    command: .\CobaltStrike\artifact.exe   # beacon spawned from C:\Users\Public, then use the inject command against explorer.exe
+expected_telemetry:
+  - source: Sysmon
+    event_id: 8
+    notes: CreateRemoteThread with SourceImage under \Users\Public\ or \AppData\
+detections:
+  - remote_thread_from_user_writable_path
+cleanup:
+  - Stop notepad.exe / the injected target process and delete C:\Users\Public\adlab-inject.exe
+  - Kill the beacon session from the Cobalt Strike team server
+references:
+  - https://attack.mitre.org/techniques/T1055/

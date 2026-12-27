@@ -1,0 +1,7 @@
+// Lateral Movement - Access to SMB Administrative Share by User Account
+// Rule ID : d7ece150-41e6-4a5d-9874-432478dd1f9c
+// ATT&CK  : T1021.002 | Tactics: lateral-movement
+// Level   : low | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where (EventID == 5140 and (ShareName endswith "\\ADMIN$" or ShareName endswith "\\C$")) and (not(SubjectUserName endswith "$"))

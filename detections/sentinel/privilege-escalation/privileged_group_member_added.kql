@@ -1,0 +1,7 @@
+// Privileged Group Member Added
+// Rule ID : e372002b-d93c-43bf-be8b-e3070d313fb8
+// ATT&CK  : T1098 | Tactics: privilege-escalation
+// Level   : high | Status: experimental
+// Table   : SecurityEvent (Windows Security event log)
+SecurityEvent
+| where ((EventID in~ ("4728", "4732", "4756")) and (GroupName in~ ("Domain Admins", "Enterprise Admins", "Schema Admins", "Administrators", "Account Operators", "Backup Operators", "Server Operators"))) and (not(MemberName endswith "krbtgt"))

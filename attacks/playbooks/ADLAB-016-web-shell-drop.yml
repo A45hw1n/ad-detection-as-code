@@ -1,0 +1,20 @@
+id: ADLAB-016
+name: Web Shell Dropped in a Web Root
+technique: T1505.003
+tactic: persistence
+tool: PowerShell / file copy into IIS wwwroot
+objective: Drop a benign ASPX command shell into the lab IIS web root on WS01 and confirm the file-creation detection.
+destructive: false
+commands:
+  - runner: powershell
+    command: Set-Content -Path "C:\inetpub\wwwroot\adlab-status.aspx" -Value '<%@ Page Language="C#" %><% Response.Write("ok"); %>' -Encoding ASCII
+expected_telemetry:
+  - source: Sysmon
+    event_id: 11
+    notes: FileCreate of a .aspx/.ashx/.php/.jsp file under \inetpub\wwwroot\ or another web root
+detections:
+  - web_shell_drop_in_web_root
+cleanup:
+  - Remove-Item C:\inetpub\wwwroot\adlab-status.aspx
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
