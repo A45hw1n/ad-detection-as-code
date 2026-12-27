@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+kusto-venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets / environment
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Lab artifacts (never commit captures, dumps or hashes from a real lab run)
+*.kirbi
+*.dmp
+*.hccapx
+*.hash
+*.ntds
+lab-export/
+transcripts/
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
