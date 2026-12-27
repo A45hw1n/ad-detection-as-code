@@ -1,0 +1,26 @@
+title: Scheduled Task Created via schtasks.exe
+id: e55515d8-1ab6-4d14-8e06-e2d01f29cb97
+status: experimental
+description: Detects scheduled task creation using schtasks.exe. Attackers use schtasks for
+  persistence and for executing payloads at logon or on a schedule. Correlate with task content
+  (4698) and the binary executed by the task.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+  - https://learn.microsoft.com/windows-server/administration/windows-commands/schtasks-create
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  condition: selection
+falsepositives:
+  - Software installers and updaters registering scheduled maintenance tasks
+  - System administrators and configuration management scripts creating tasks
+level: low

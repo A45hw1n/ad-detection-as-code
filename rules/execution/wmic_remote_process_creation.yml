@@ -1,0 +1,31 @@
+title: WMI Remote Process Creation via WMIC
+id: 2fdca75c-3c3d-48f1-96b3-b4cefb4075e9
+status: experimental
+description: Detects wmic.exe being used to create a process on a remote host by passing a
+  /node target together with 'process call create'. WMIC remote process creation is used for
+  lateral movement by tools such as Impacket wmiexec.py and by interactive attackers.
+references:
+  - https://attack.mitre.org/techniques/T1047/
+  - https://learn.microsoft.com/windows/win32/wmisdk/wmic
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.t1047
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith: '\wmic.exe'
+  selection_arguments:
+    CommandLine|contains|all:
+      - '/node:'
+      - 'process'
+      - 'call'
+      - 'create'
+  condition: selection_image and selection_arguments
+falsepositives:
+  - Legacy administrative scripts and monitoring tools that use WMIC remotely
+  - Some software deployment and inventory tools
+level: medium

@@ -1,0 +1,34 @@
+﻿title: Lateral Movement - WinRM Host Spawning a Command Shell
+id: 5c4a4403-531f-4d4b-8229-121b6468d066
+status: experimental
+description: Detects the WinRM host process (wsmprovhost.exe) spawning a shell or scripting host.
+  Remote PowerShell sessions (Enter-PSSession, Invoke-Command, evil-winrm) run their child
+  processes under wsmprovhost.exe on the target host.
+references:
+  - https://attack.mitre.org/techniques/T1021/006/
+  - https://learn.microsoft.com/windows/win32/winrm/portal
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.lateral-movement
+  - attack.t1021.006
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\wsmprovhost.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wmic.exe'
+      - '\net.exe'
+      - '\whoami.exe'
+      - '\nltest.exe'
+  condition: selection_parent and selection_child
+falsepositives:
+  - Legitimate remote administration and configuration management over PowerShell remoting
+  - Monitoring agents that execute health checks through WinRM
+level: low

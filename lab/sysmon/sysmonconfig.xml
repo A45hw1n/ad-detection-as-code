@@ -1,0 +1,85 @@
+<!--
+  ADLAB Sysmon configuration (schema 4.50+)
+  Scope: log the telemetry required by the 17 process_creation / process_access /
+  create_remote_thread / file_event / pipe_created Sigma rules in rules/.
+
+  Events used by the rule set:
+    1  ProcessCreate          (command lines, parents, hashes)
+    3  NetworkConnect         (lateral movement / C2 context)
+    8  CreateRemoteThread     (remote_thread_from_user_writable_path)
+    10 ProcessAccess          (lsass_memory_access)
+    11 FileCreate             (web_shell_drop_in_web_root)
+    13 RegistrySet            (Defender exclusions via registry)
+    17 PipeCreated            (cobalt_strike_named_pipe)
+    18 PipeConnected          (named-pipe context)
+    22 DNSQuery               (C2 / tool download context)
+
+  Install (admin PowerShell on DC01 and WS01):
+    .\lab\windows\install-sysmon.ps1 -ZipPath C:\Tools\Sysmon.zip
+-->
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation>false</CheckRevocation>
+  <DnsLookup>false</DnsLookup>
+  <ArchiveDirectory>Sysmon</ArchiveDirectory>
+  <EventFiltering>
+    <!-- 1: Process creation - keep everything, only drop Sysmon/Defender's own chatter -->
+    <RuleGroup name="ADLAB-ProcessCreate" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\Sysmon64.exe</Image>
+        <Image condition="is">C:\Windows\System32\Sysmon.exe</Image>
+        <ParentImage condition="is">C:\Windows\System32\wbem\WmiPrvSE.exe</ParentImage>
+      </ProcessCreate>
+    </RuleGroup>
+
+    <!-- 3: Network connections -->
+    <RuleGroup name="ADLAB-NetworkConnect" groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\Sysmon64.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+
+    <!-- 8: CreateRemoteThread -->
+    <RuleGroup name="ADLAB-CreateRemoteThread" groupRelation="or">
+      <CreateRemoteThread onmatch="exclude">
+        <SourceImage condition="is">C:\Windows\System32\Sysmon64.exe</SourceImage>
+      </CreateRemoteThread>
+    </RuleGroup>
+
+    <!-- 10: ProcessAccess (LSASS access is required by lsass_memory_access) -->
+    <RuleGroup name="ADLAB-ProcessAccess" groupRelation="or">
+      <ProcessAccess onmatch="exclude">
+        <SourceImage condition="is">C:\Windows\System32\Sysmon64.exe</SourceImage>
+      </ProcessAccess>
+    </RuleGroup>
+
+    <!-- 11: FileCreate - drop Windows Update / browser cache noise, keep everything else -->
+    <RuleGroup name="ADLAB-FileCreate" groupRelation="or">
+      <FileCreate onmatch="exclude">
+        <TargetFilename condition="contains">\SoftwareDistribution\Download\</TargetFilename>
+        <TargetFilename condition="contains">\INetCache\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+
+    <!-- 13: RegistrySet -->
+    <RuleGroup name="ADLAB-RegistrySet" groupRelation="or">
+      <RegistrySet onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\Sysmon64.exe</Image>
+      </RegistrySet>
+    </RuleGroup>
+
+    <!-- 17/18: Named pipes -->
+    <RuleGroup name="ADLAB-PipeEvent" groupRelation="or">
+      <PipeEvent onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\Sysmon64.exe</Image>
+      </PipeEvent>
+    </RuleGroup>
+
+    <!-- 22: DNS queries (do not resolve, to avoid extra network noise) -->
+    <RuleGroup name="ADLAB-DnsQuery" groupRelation="or">
+      <DnsQuery onmatch="exclude">
+        <Image condition="is">C:\Windows\System32\Sysmon64.exe</Image>
+      </DnsQuery>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

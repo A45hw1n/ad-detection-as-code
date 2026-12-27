@@ -1,0 +1,27 @@
+﻿title: Group Policy Object Modified - Version Number Changed
+id: e22ea99f-fb30-4f54-91d3-b6e1f98c8b34
+status: experimental
+description: Detects a modification to a Group Policy Object (versionNumber attribute changed on a
+  groupPolicyContainer object). GPO modification can be used to push malicious startup scripts,
+  scheduled tasks, or registry settings to every machine or user in the domain.
+references:
+  - https://attack.mitre.org/techniques/T1484/001/
+  - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5136
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.privilege-escalation
+  - attack.t1484.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5136
+    ObjectClass: 'groupPolicyContainer'
+    AttributeLDAPDisplayName: 'versionNumber'
+  condition: selection
+falsepositives:
+  - Authorized Group Policy administration by domain administrators
+  - Change-management pipelines that update GPO settings
+level: medium

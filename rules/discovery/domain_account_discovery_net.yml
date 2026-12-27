@@ -1,0 +1,35 @@
+title: Domain Account and Group Discovery via net.exe
+id: 87c9bfdd-f995-43c1-ab50-f237a830e331
+status: experimental
+description: Detects use of net.exe / net1.exe to enumerate domain users, groups, or high-value
+  groups such as Domain Admins. This is a common early stage of Active Directory reconnaissance
+  performed manually or by scripts.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+  - https://learn.microsoft.com/windows-server/administration/windows-commands/net-group
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith:
+      - '\net.exe'
+      - '\net1.exe'
+  selection_arguments:
+    CommandLine|contains:
+      - 'group "domain admins" /domain'
+      - 'group "enterprise admins" /domain'
+      - 'group "domain controllers" /domain'
+      - 'user /domain'
+      - 'group /domain'
+      - 'accounts /domain'
+  condition: selection_image and selection_arguments
+falsepositives:
+  - Logon scripts and IT administration scripts that enumerate domain groups
+  - Monitoring and inventory tools calling net.exe for discovery
+level: low

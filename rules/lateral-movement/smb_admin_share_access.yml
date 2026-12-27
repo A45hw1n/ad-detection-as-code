@@ -1,0 +1,31 @@
+﻿title: Lateral Movement - Access to SMB Administrative Share by User Account
+id: d7ece150-41e6-4a5d-9874-432478dd1f9c
+status: experimental
+description: Detects a non-machine account accessing the ADMIN$ or C$ SMB share (Event ID 5140).
+  Administrative share access is required by PsExec, Impacket smbexec.py/psexec.py, and remote
+  service creation. Correlate with 4624 type 3, 7045 service installation, and file creation.
+references:
+  - https://attack.mitre.org/techniques/T1021/002/
+  - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5140
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.lateral-movement
+  - attack.t1021.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5140
+    ShareName|endswith:
+      - '\ADMIN$'
+      - '\C$'
+  filter_machine_accounts:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Backup software and asset inventory tools using administrative shares with service accounts
+  - System administrators copying files with \\host\C$ paths
+  - Software deployment and patching solutions (SCCM, Intune scripts)
+level: low

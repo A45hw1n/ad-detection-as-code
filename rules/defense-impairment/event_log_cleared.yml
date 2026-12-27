@@ -1,0 +1,25 @@
+﻿title: Security Event Log Cleared
+id: 8bcd062a-bbc0-42dd-b066-7c504ea8c152
+status: stable
+description: Detects the Windows Security event log being cleared (Event ID 1102). Attackers and
+  ransomware operators clear logs to remove evidence of their activity. A cleared Security log is
+  almost never benign and should be investigated immediately.
+references:
+  - https://attack.mitre.org/techniques/T1685/005/
+  - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-1102
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+  - Authorized log maintenance during lab rebuilds or by a privileged administrator
+    (verify with change records and the SubjectUserName / SubjectLogonId fields)
+level: high

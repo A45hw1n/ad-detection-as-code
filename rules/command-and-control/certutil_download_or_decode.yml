@@ -1,0 +1,31 @@
+﻿title: Certutil Used to Download or Decode a File
+id: d0e5a464-07b3-41a4-8b95-629b2208ad14
+status: stable
+description: Detects certutil.exe being used with URL cache, verification, or decoding arguments.
+  Certutil is a built-in Windows binary abused by attackers for downloading payloads
+  (certutil -urlcache -split -f http://...) and decoding base64 or hex files.
+references:
+  - https://attack.mitre.org/techniques/T1105/
+  - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith: '\certutil.exe'
+  selection_arguments:
+    CommandLine|contains:
+      - '-urlcache'
+      - '-verifyctl'
+      - '-decode'
+      - '-decodehex'
+  condition: selection_image and selection_arguments
+falsepositives:
+  - Certificate management scripts that verify or decode certificate files
+  - PKI administrators using certutil for certificate requests and CRL checks
+level: medium

@@ -1,0 +1,31 @@
+﻿title: DCSync - Directory Replication Rights Abused by Non-Machine Account
+id: 73dc9488-bf32-4bcf-8ee0-0a20d0caa7ff
+status: stable
+description: Detects directory replication (DS-Replication-Get-Changes / Get-Changes-All) being
+  requested by a security principal that is not a domain controller machine account. This is the
+  event signature of DCSync (secretsdump.py, Mimikatz lsadump::dcsync).
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+  - https://adsecurity.org/?p=1729
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+  filter_machine_accounts:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Microsoft Entra Connect / Azure AD Connect sync accounts (MSOL_*)
+  - Third-party directory synchronization and backup products granted replication rights
+  - Tier-0 administrative tooling holding explicit replication permissions
+level: high

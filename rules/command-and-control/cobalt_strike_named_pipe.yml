@@ -1,0 +1,33 @@
+﻿title: Cobalt Strike - Default Named Pipe Created
+id: 02a4709a-7981-4196-9aaa-af954c772868
+status: experimental
+description: Detects creation of named pipes that match default Cobalt Strike pipe names
+  (msagent_, postex_, status_, msse-, postex_ssh_, visualuiaver, lsadump_). Cobalt Strike uses
+  named pipes for SMB beacons and for post-exploitation lateral movement (PsExec-style).
+references:
+  - https://attack.mitre.org/techniques/T1071/001/
+  - https://hstechdocs.helpsystems.com/manuals/cobaltstrike/current/userguide/content/topics/malleable-c2-main.htm
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: pipe_created
+  product: windows
+detection:
+  selection:
+    EventID: 17
+    PipeName|contains:
+      - 'msagent_'
+      - 'postex_'
+      - 'status_'
+      - 'msse-'
+      - 'postex_ssh_'
+      - 'visualuiaver'
+      - 'lsadump_'
+  condition: selection
+falsepositives:
+  - Custom Cobalt Strike profiles that do not use the default pipe names will not match
+  - Other software coincidentally using a pipe name containing status_ or msse-
+level: high

@@ -1,0 +1,7 @@
+# Detection-as-code toolchain (Splunk conversion + validation + tests)
+# Python 3.12
+PyYAML==6.0.5
+pytest==9.2.0
+pySigma==2.5.0
+pySigma-backend-splunk==3.3.0
+sigma-cli==4.2.0

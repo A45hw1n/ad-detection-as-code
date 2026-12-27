@@ -1,0 +1,50 @@
+# ADLAB - Snort 3 network rules (lab only)
+#
+# These rules complement the host-based Sigma detections with network-layer
+# indicators for the command-and-control playbook (ADLAB-014). They are hand-written
+# for Snort 3 (not generated from Sigma, not validated in CI).
+#
+# Validate before use:
+#   snort -T -c C:\Snort\etc\snort.lua -R local.rules
+# Run on the SPAN/mirror port of the lab virtual switch.
+
+# 1000001 - Cobalt Strike default HTTP beacon check-in (GET /submit.php?id=...)
+alert http ( \
+    msg:"ADLAB Cobalt Strike default HTTP Beacon URI /submit.php"; \
+    flow:established,to_server; \
+    http.uri; content:"/submit.php"; \
+    http.uri; content:"id="; \
+    classtype:trojan-activity; \
+    reference:url,attack.mitre.org/techniques/T1071/001/; \
+    metadata:service http; \
+    sid:1000001; rev:1; )
+
+# 1000002 - Cobalt Strike default HTTP session cookie
+alert http ( \
+    msg:"ADLAB Cobalt Strike default session cookie on /submit.php"; \
+    flow:established,to_server; \
+    http.uri; content:"/submit.php"; \
+    http.cookie; content:"session="; \
+    classtype:trojan-activity; \
+    reference:url,attack.mitre.org/techniques/T1071/001/; \
+    metadata:service http; \
+    sid:1000002; rev:1; )
+
+# 1000003 - Long single DNS label (possible DNS tunnelling / encoded C2)
+# Matches a query name whose first label is 50+ base32/hex-like characters.
+alert udp any any -> any 53 ( \
+    msg:"ADLAB possible DNS tunnelling - long encoded query label"; \
+    dns.query; pcre:"/^[A-Za-z0-9_-]{50,}\./"; \
+    classtype:bad-unknown; \
+    reference:url,attack.mitre.org/techniques/T1071/004/; \
+    sid:1000003; rev:1; )
+
+# 1000004 - Certutil download from a raw IP address over HTTP
+alert http ( \
+    msg:"ADLAB certutil user-agent or direct-IP payload download (.exe)"; \
+    flow:established,to_server; \
+    http.user_agent; content:"CertUtil"; nocase; \
+    classtype:trojan-activity; \
+    reference:url,attack.mitre.org/techniques/T1105/; \
+    metadata:service http; \
+    sid:1000004; rev:1; )

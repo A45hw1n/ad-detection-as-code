@@ -1,0 +1,6 @@
+# Microsoft Sentinel (Kusto) conversion environment.
+# Kept separate from requirements.txt because pySigma-backend-kusto 1.0.1 currently
+# requires pySigma 1.x, while pySigma-backend-splunk 3.x requires pySigma 2.x.
+PyYAML==6.0.5
+pySigma==1.5.1
+pySigma-backend-kusto==1.0.1

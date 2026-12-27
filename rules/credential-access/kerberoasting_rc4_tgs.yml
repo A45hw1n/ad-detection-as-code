@@ -1,0 +1,30 @@
+﻿title: Kerberoasting - RC4 Service Ticket Requested for User Account
+id: 0febf420-b9bc-48ac-b76f-fd1d304ce8cd
+status: stable
+description: Detects Kerberos service ticket (TGS) requests that use RC4 encryption for a user
+  account. Attackers request RC4-encrypted tickets so the hash can be cracked offline (Kerberoasting).
+  Machine accounts and krbtgt are excluded because they generate high volumes of legitimate RC4 traffic.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+  - https://adsecurity.org/?p=3458
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+  filter_machine_accounts:
+    ServiceName|endswith: '$'
+  filter_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Legacy applications and Linux clients that do not support AES
+  - Service accounts with DES/RC4-only Kerberos keys (msDS-SupportedEncryptionTypes)
+level: medium

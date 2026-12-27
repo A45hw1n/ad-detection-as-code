@@ -1,0 +1,30 @@
+﻿title: AMSI Bypass - Script Block References AMSI Internals
+id: 5f88fa57-ed35-4071-8f89-14ec5f1beaf3
+status: experimental
+description: Detects PowerShell script blocks that reference AMSI internals or known AMSI bypass
+  strings (AmsiUtils, AmsiScanBuffer, amsiInitFailed, amsi.dll). Requires PowerShell script block
+  logging (Event ID 4104).
+references:
+  - https://attack.mitre.org/techniques/T1685/
+  - https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_logging_windows
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: windows
+  service: powershell
+detection:
+  selection:
+    EventID: 4104
+    ScriptBlockText|contains:
+      - 'amsiutils'
+      - 'amsiscanbuffer'
+      - 'amsiinitfailed'
+      - 'amsi.dll'
+  condition: selection
+falsepositives:
+  - Security tooling, EDR test scripts, and researchers validating AMSI controls
+  - Legitimate scripts that inspect AMSI status for compliance checks
+level: high

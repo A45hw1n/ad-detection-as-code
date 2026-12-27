@@ -1,0 +1,39 @@
+﻿title: Credential Dumping - Suspicious Process Access to LSASS Memory
+id: cbba0fc4-2283-4012-be9f-5b2b14e32a23
+status: stable
+description: Detects processes opening a handle to lsass.exe with access rights commonly requested
+  by credential-dumping tools (PROCESS_VM_READ and PROCESS_QUERY_INFORMATION, or full access).
+  Telemetry source is Sysmon Event ID 10 (ProcessAccess).
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://learn.microsoft.com/sysinternals/downloads/sysmon
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    EventID: 10
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|contains:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+  filter_known_sources:
+    SourceImage|endswith:
+      - '\MsMpEng.exe'
+      - '\MsSense.exe'
+      - '\vmtoolsd.exe'
+      - '\wininit.exe'
+  condition: selection and not filter_known_sources
+falsepositives:
+  - Endpoint protection and EDR agents reading credential material
+  - Backup agents and password-manager helper processes
+  - Administrative tools that legitimately inspect process memory (ProcDump by IT staff)
+level: high

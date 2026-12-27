@@ -1,0 +1,27 @@
+title: New Domain User Account Created
+id: 3e90f115-fc2e-4efb-8714-33c332e8465c
+status: experimental
+description: Detects creation of a new Active Directory user account (Event ID 4720). Attackers
+  create accounts for persistence and backdoor access. New accounts should be correlated with the
+  creator, the onboarding process, and any immediate group membership or logon activity.
+references:
+  - https://attack.mitre.org/techniques/T1136/002/
+  - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4720
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.t1136.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  filter_machine_accounts:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Normal user onboarding performed by IT staff and HR-driven provisioning
+  - Automated identity lifecycle tools creating accounts
+level: low

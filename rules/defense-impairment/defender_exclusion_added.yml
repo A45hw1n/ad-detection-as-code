@@ -1,0 +1,33 @@
+﻿title: Microsoft Defender Exclusion Added via PowerShell or Registry
+id: ba2d89e8-63ce-48ac-bc6d-93dcf8b5e4fa
+status: experimental
+description: Detects Microsoft Defender exclusions being added through the Add-MpPreference /
+  Set-MpPreference cmdlets or through the registry exclusion path. Attackers add exclusions to
+  prevent payloads and tooling from being scanned.
+references:
+  - https://attack.mitre.org/techniques/T1685/
+  - https://learn.microsoft.com/powershell/module/defender/add-mppreference
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_cmdlet:
+    CommandLine|contains:
+      - 'add-mppreference'
+      - 'set-mppreference'
+  selection_exclusion:
+    CommandLine|contains: 'exclusion'
+  selection_registry:
+    CommandLine|contains|all:
+      - 'windows defender'
+      - 'exclusions'
+  condition: (selection_cmdlet and selection_exclusion) or selection_registry
+falsepositives:
+  - Endpoint administrators adding exclusions for approved applications or build folders
+  - Security tooling and backup agents whose installer registers Defender exclusions
+level: medium

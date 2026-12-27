@@ -1,0 +1,27 @@
+﻿title: Brute Force - User Account Locked Out After Repeated Failed Logons
+id: d657caa2-a585-4b24-8135-208619d730ce
+status: experimental
+description: Detects a user account being locked out (Event ID 4740), which typically follows a
+  burst of failed logon attempts (4625) in a brute-force or password-spraying attempt. Tune with the
+  domain account lockout policy and correlate repeated 4740 events from the same source host.
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4740
+  filter_machine_accounts:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Users or service accounts with stale cached credentials
+  - Misconfigured scheduled tasks or mobile devices retrying an old password
+  - Helpdesk activity and onboarding typos in a small office
+level: low

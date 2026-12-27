@@ -1,0 +1,41 @@
+title: Web Shell Dropped in Web Root
+id: 4bfa7ac7-252e-4010-a397-0e5489902a1d
+status: experimental
+description: Detects creation of a server-side script file (ASPX, ASP, PHP, JSP, CFM) inside a
+  common web root directory. Attackers drop web shells in exposed web servers to execute commands
+  and maintain persistence. Telemetry source is Sysmon Event ID 11 (FileCreate).
+references:
+  - https://attack.mitre.org/techniques/T1505/003/
+  - https://learn.microsoft.com/sysinternals/downloads/sysmon
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.t1505.003
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_event:
+    EventID: 11
+  selection_path:
+    TargetFilename|contains:
+      - '\inetpub\wwwroot\'
+      - '\htdocs\'
+      - '\wwwroot\'
+      - '\tomcat\webapps\'
+  selection_extension:
+    TargetFilename|endswith:
+      - '.aspx'
+      - '.asp'
+      - '.ashx'
+      - '.asmx'
+      - '.php'
+      - '.jsp'
+      - '.jspx'
+      - '.cfm'
+  condition: all of selection_*
+falsepositives:
+  - Web application deployments performed outside a controlled CI/CD pipeline
+  - Content management systems and plug-ins that write script files at runtime
+level: high

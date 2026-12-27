@@ -1,0 +1,5 @@
+# Optional developer tools (not required by CI)
+# - pip-audit: dependency vulnerability scan
+# - ruff: lint the Python scripts
+pip-audit>=2.7
+ruff>=0.6

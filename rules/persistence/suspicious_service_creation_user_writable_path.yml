@@ -1,0 +1,34 @@
+title: Persistence - Service Installed from a User-Writable Directory
+id: f61594fd-a745-41ca-86f4-d61983133435
+status: experimental
+description: Detects a Windows service being installed whose binary path points to a user-writable
+  or temporary directory. Legitimate services are installed under Program Files or Windows; service
+  creation from Public, Temp, AppData, or ProgramData is a common persistence mechanism.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4697
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_event:
+    EventID: 7045
+  selection_path:
+    ImagePath|contains:
+      - '\Users\Public\'
+      - '\AppData\Local\Temp\'
+      - '\AppData\Roaming\'
+      - '\Windows\Temp\'
+      - '\ProgramData\'
+      - '\PerfLogs\'
+  condition: selection_event and selection_path
+falsepositives:
+  - Installers that stage binaries in ProgramData or Temp before registering the final service
+  - Agent-based software (monitoring, backup) that runs from ProgramData
+  - Internal line-of-business tools deployed outside Program Files
+level: high

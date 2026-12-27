@@ -1,0 +1,34 @@
+title: PowerShell Executed with Encoded Command Parameter
+id: 91ecb43b-55ef-49f2-81d1-5bd635c2ce80
+status: stable
+description: Detects PowerShell or PowerShell Core running with an encoded command argument
+  (-EncodedCommand, -enc, -ec). Base64-encoded commands are used to hide payloads from command
+  line logging and are common in malware, Cobalt Strike, and Sliver post-exploitation.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_powershell_exe
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.execution
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_command_line:
+    CommandLine|contains:
+      - '-encodedcommand'
+      - '-enc '
+      - '-ec '
+      - '-encoded '
+  condition: selection_image and selection_command_line
+falsepositives:
+  - Software installers and management tools (SCCM, Intune, monitoring agents) that wrap scripts
+    in encoded PowerShell
+  - Remote management platforms and backup software
+level: medium

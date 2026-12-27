@@ -1,0 +1,29 @@
+﻿title: Pass-the-Ticket - NewCredentials Logon Created via SecLogon
+id: 7ee32d8f-5aff-494b-b68d-7caaf5cb7335
+status: experimental
+description: Detects a type 9 (NewCredentials) logon created by the SecLogon process. This is the
+  logon artifact left when a Kerberos ticket or NTLM hash is injected into a new logon session by
+  Mimikatz (sekurlsa::pth / kerberos::ptt) or Rubeus-style tooling.
+references:
+  - https://attack.mitre.org/techniques/T1550/003/
+  - https://www.sans.org/blog/dumped-credentials-and-lateral-movement/
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.lateral-movement
+  - attack.t1550.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: '9'
+    LogonProcessName: 'seclogo'
+  filter_machine_accounts:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - "'runas /netonly' used by administrators and developers to connect to remote resources"
+  - Remote administration tools that create alternate-credential logon sessions
+level: medium

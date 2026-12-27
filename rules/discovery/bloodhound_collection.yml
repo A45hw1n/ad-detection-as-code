@@ -1,0 +1,29 @@
+title: Active Directory Reconnaissance - BloodHound / SharpHound Collection
+id: 57ae5412-04ff-4401-b1b6-3e550ac4bc6c
+status: stable
+description: Detects execution of BloodHound collectors (SharpHound, Invoke-BloodHound) or command
+  lines specifying a BloodHound collection method. Attackers use BloodHound to map trust
+  relationships, ACLs, and attack paths to Domain Admins.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+  - https://bloodhound.readthedocs.io/
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_tool:
+    CommandLine|contains:
+      - 'sharphound'
+      - 'invoke-bloodhound'
+      - 'collectionmethod'
+      - 'bloodhound.zip'
+  condition: selection_tool
+falsepositives:
+  - Authorized purple-team and adversary-emulation exercises
+  - Security assessments using BloodHound with prior written approval
+level: medium

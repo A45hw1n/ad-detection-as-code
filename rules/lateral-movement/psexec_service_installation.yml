@@ -1,0 +1,32 @@
+﻿title: PsExec - Service Installed from Administrative Share or PSEXESVC Binary
+id: 5a1d16ac-1b06-4eaa-be4e-dfdb70aca5ab
+status: stable
+description: Detects installation of a Windows service whose name or binary path matches PsExec
+  (PSEXESVC) or whose binary is executed directly from an administrative share. PsExec copies a
+  service binary over ADMIN$ and starts it to execute commands on the remote host.
+references:
+  - https://attack.mitre.org/techniques/T1569/002/
+  - https://learn.microsoft.com/sysinternals/downloads/psexec
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.lateral-movement
+  - attack.t1021.002
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_event:
+    EventID: 7045
+  selection_service_name:
+    ServiceName|contains: 'PSEXESVC'
+  selection_image_path:
+    ImagePath|contains:
+      - 'PSEXESVC'
+      - 'ADMIN$\'
+      - '\C$\Windows\'
+  condition: selection_event and (selection_service_name or selection_image_path)
+falsepositives:
+  - IT administrators using PsExec for legitimate remote management
+  - Third-party deployment tools that bundle PsExec or reuse the PSEXESVC service name
+level: high

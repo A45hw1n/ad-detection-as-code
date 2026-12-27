@@ -1,0 +1,30 @@
+﻿title: AS-REP Roasting - Kerberos Pre-Authentication Disabled for User Account
+id: 64bf343b-3a28-4d5d-a43e-ed6289e57563
+status: stable
+description: Detects Kerberos AS-REQ requests for user accounts that do not require pre-authentication.
+  The returned AS-REP is encrypted with the user's password-derived key and can be cracked offline
+  (AS-REP roasting). Machine accounts and krbtgt are excluded.
+references:
+  - https://attack.mitre.org/techniques/T1558/004/
+  - https://harmj0y.medium.com/roasting-as-reps-e60520bdb7f7
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.credential-access
+  - attack.t1558.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: '0'
+  filter_machine_accounts:
+    TargetUserName|endswith: '$'
+  filter_krbtgt:
+    TargetUserName: 'krbtgt'
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Accounts intentionally configured with 'Do not require Kerberos preauthentication'
+    (legacy applications, some network appliances)
+level: medium

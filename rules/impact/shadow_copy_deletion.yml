@@ -1,0 +1,33 @@
+title: Inhibit System Recovery - Shadow Copies or Backup Catalog Deleted
+id: 3b448248-5774-4754-9205-24b2daa57b31
+status: stable
+description: Detects commands that delete volume shadow copies, backup catalogs, or disable
+  Windows recovery. This is a hallmark of ransomware operators preparing to encrypt data and
+  prevent restoration from local backups.
+references:
+  - https://attack.mitre.org/techniques/T1490/
+  - https://learn.microsoft.com/windows-server/administration/windows-commands/vssadmin-delete-shadows
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_shadow_copy:
+    CommandLine|contains:
+      - 'delete shadows /all'
+      - 'delete shadows /quiet'
+      - 'wmic shadowcopy delete'
+      - 'delete catalog -quiet'
+  selection_recovery:
+    CommandLine|contains:
+      - 'recoveryenabled no'
+      - 'bootstatuspolicy ignoreallfailures'
+  condition: 1 of selection_*
+falsepositives:
+  - Disk imaging and backup maintenance scripts (verify change records and the executing account)
+  - Lab rebuild and teardown automation
+level: high

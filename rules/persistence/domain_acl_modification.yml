@@ -1,0 +1,30 @@
+title: Active Directory ACL Modified - Security Descriptor Changed on Domain Object
+id: bc055ff6-8cdc-43e8-9308-0a92b70b4493
+status: experimental
+description: Detects a change to the nTSecurityDescriptor attribute of an Active Directory object.
+  ACL abuse (granting DCSync, GenericAll, WriteDACL, or ForceChangePassword) is used for privilege
+  escalation and persistence. Machine accounts are excluded; built-in administrative changes should
+  be reviewed and allowlisted.
+references:
+  - https://attack.mitre.org/techniques/T1098/
+  - https://learn.microsoft.com/windows/security/threat-protection/auditing/event-5136
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5136
+    AttributeLDAPDisplayName: 'nTSecurityDescriptor'
+    OperationType: '%%14674'
+  filter_machine_accounts:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine_accounts
+falsepositives:
+  - Delegation changes performed by authorized directory administrators
+  - Identity governance and helpdesk platforms granted object-level write permissions
+level: medium

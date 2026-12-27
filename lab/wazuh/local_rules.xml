@@ -1,0 +1,121 @@
+<!--
+  ADLAB - Wazuh manager custom rules (lab only)
+  Install to: /var/ossec/etc/rules/local_rules.xml on the Wazuh manager
+
+  Wazuh has no official pySigma backend, so these rules are a hand-written subset that
+  mirrors 10 of the 29 Sigma rules for teams running Wazuh instead of Splunk/Sentinel.
+  They consume Windows eventchannel fields from ossec.conf (see ossec-windows-agent.conf):
+    win.system.eventID, win.eventdata.*
+  Rule IDs 100110-100119 are inside the user range (100000-120000).
+
+  Validate with: /var/ossec/bin/wazuh-logtest
+  These rules are NOT generated or validated by CI; they are reference lab config.
+-->
+<group name="windows,adlab,">
+
+  <!-- 100110 - Kerberoasting: RC4 TGS for a user SPN (Sigma: kerberoasting_rc4_tgs) -->
+  <rule id="100110" level="10">
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType" type="pcre2">^0x17$</field>
+    <field name="win.eventdata.serviceName" negate="yes" type="pcre2">\$|^krbtgt$</field>
+    <description>ADLAB: Kerberoasting - RC4 TGS requested for a user SPN ($(win.eventdata.serviceName))</description>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+  </rule>
+
+  <!-- 100111 - AS-REP roasting: pre-authentication disabled (Sigma: asrep_roasting_preauth_disabled) -->
+  <rule id="100111" level="10">
+    <field name="win.system.eventID">^4768$</field>
+    <field name="win.eventdata.preAuthType" type="pcre2">^0$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">\$|^krbtgt$</field>
+    <description>ADLAB: AS-REP roasting - Kerberos pre-authentication disabled for $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1558.004</id>
+    </mitre>
+  </rule>
+
+  <!-- 100112 - DCSync: directory replication rights exercised (Sigma: dcsync_directory_replication) -->
+  <rule id="100112" level="12">
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.properties" type="pcre2">1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c</field>
+    <field name="win.eventdata.subjectUserName" negate="yes" type="pcre2">\$$</field>
+    <description>ADLAB: DCSync - replication rights used by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1003.006</id>
+    </mitre>
+  </rule>
+
+  <!-- 100113 - Security event log cleared (Sigma: event_log_cleared) -->
+  <rule id="100113" level="12">
+    <field name="win.system.eventID">^1102$</field>
+    <description>ADLAB: Windows Security event log was cleared by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1685.005</id>
+    </mitre>
+  </rule>
+
+  <!-- 100114 - Account added to a privileged global group (Sigma: privileged_group_member_added) -->
+  <rule id="100114" level="12">
+    <field name="win.system.eventID">^4728$</field>
+    <field name="win.eventdata.memberName" negate="yes" type="pcre2">^krbtgt$</field>
+    <description>ADLAB: $(win.eventdata.memberName) added to privileged group $(win.eventdata.groupName)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <!-- 100115 - Account added to a privileged local group -->
+  <rule id="100115" level="12">
+    <field name="win.system.eventID">^4732$</field>
+    <field name="win.eventdata.memberName" negate="yes" type="pcre2">^krbtgt$</field>
+    <description>ADLAB: $(win.eventdata.memberName) added to local privileged group $(win.eventdata.groupName)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <!-- 100116 - Pass-the-hash: NTLM type 3 logon with no session key (Sigma: pass_the_hash_ntlm_logon) -->
+  <rule id="100116" level="10">
+    <field name="win.system.eventID">^4624$</field>
+    <field name="win.eventdata.logonType" type="pcre2">^3$</field>
+    <field name="win.eventdata.authenticationPackageName" type="pcre2">^NTLM$</field>
+    <field name="win.eventdata.keyLength" type="pcre2">^0$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">\$</field>
+    <description>ADLAB: Possible pass-the-hash - NTLM network logon without a session key for $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1550.002</id>
+    </mitre>
+  </rule>
+
+  <!-- 100117 - New domain user account created (Sigma: new_domain_account_created) -->
+  <rule id="100117" level="6">
+    <field name="win.system.eventID">^4720$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">\$</field>
+    <description>ADLAB: New domain account $(win.eventdata.targetUserName) created by $(win.eventdata.subjectUserName)</description>
+    <mitre>
+      <id>T1136.002</id>
+    </mitre>
+  </rule>
+
+  <!-- 100118 - PsExec service installation (Sigma: psexec_service_installation) -->
+  <rule id="100118" level="12">
+    <field name="win.system.eventID">^7045$</field>
+    <field name="win.eventdata.serviceName" type="pcre2">PSEXESVC</field>
+    <description>ADLAB: PsExec service $(win.eventdata.serviceName) installed</description>
+    <mitre>
+      <id>T1021.002</id>
+    </mitre>
+  </rule>
+
+  <!-- 100119 - Account lockout (Sigma: account_lockout_bruteforce) -->
+  <rule id="100119" level="8">
+    <field name="win.system.eventID">^4740$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">\$</field>
+    <description>ADLAB: Account $(win.eventdata.targetUserName) locked out - possible password guessing</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+</group>

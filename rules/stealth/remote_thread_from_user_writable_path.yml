@@ -1,0 +1,34 @@
+﻿title: Remote Thread Created from a User-Writable Directory
+id: 9a60c0ec-35fa-462a-896e-3685ba4bd847
+status: experimental
+description: Detects a process image located in a user-writable or temporary directory creating a
+  remote thread in another process. This is a common signature of process injection performed by
+  Cobalt Strike, Sliver, and Metasploit payloads staged outside Program Files. Telemetry source is
+  Sysmon Event ID 8 (CreateRemoteThread).
+references:
+  - https://attack.mitre.org/techniques/T1055/
+  - https://learn.microsoft.com/sysinternals/downloads/sysmon
+author: Aashwin Sharma
+date: 2026-12-28
+tags:
+  - attack.stealth
+  - attack.t1055
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  selection:
+    EventID: 8
+    SourceImage|contains:
+      - '\AppData\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+      - '\Windows\Temp\'
+      - '\PerfLogs\'
+      - '\Downloads\'
+  condition: selection
+falsepositives:
+  - Installers and updaters running from user profiles that inject into their own helper processes
+  - Accessibility tools and game launchers
+  - Development tools and debuggers writing into a target process
+level: high
