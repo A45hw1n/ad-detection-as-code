@@ -1,0 +1,88 @@
+name: detection-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: detection-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: rules, tests and Splunk conversion
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate rule policy and ATT&CK tags
+        run: python scripts/validate_rules.py
+
+      - name: Sigma CLI validation
+        run: sigma check rules
+
+      - name: Unit tests (schema, detection logic, coverage, playbooks)
+        run: python -m pytest -q
+
+      - name: Regenerate Splunk detections
+        run: python scripts/convert_rules.py --backend splunk
+
+      - name: Check generated documents are current
+        run: python scripts/generate_coverage.py
+
+      - name: Fail if generated files are stale
+        run: |
+          if [ -n "$(git status --porcelain detections docs)" ]; then
+            git status --porcelain detections docs
+            echo "::error::Generated files differ from a fresh conversion. Run the scripts locally and commit the output."
+            exit 1
+          fi
+
+      - name: Dry-run every attack playbook
+        run: |
+          for pb in $(python scripts/run_playbook.py --list | awk '/^  ADLAB-/{print $1}'); do
+            python scripts/run_playbook.py "$pb" > /dev/null || exit 1
+          done
+          echo "all playbooks rendered in dry-run mode"
+
+  sentinel-kql:
+    name: Microsoft Sentinel KQL conversion
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Kusto toolchain (pySigma 1.x)
+        run: pip install -r requirements-kql.txt
+
+      - name: Regenerate Sentinel KQL detections
+        run: python scripts/convert_rules.py --backend kusto
+
+      - name: Fail if generated KQL is stale
+        run: |
+          if [ -n "$(git status --porcelain detections/sentinel)" ]; then
+            git status --porcelain detections/sentinel
+            echo "::error::detections/sentinel differs from a fresh conversion."
+            exit 1
+          fi
